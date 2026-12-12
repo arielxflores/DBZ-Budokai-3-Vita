@@ -1,0 +1,1 @@
+?2eb6e0,+180,start,?267bf0,+300,start,?267880,+300,start,?2c8220,+300,cross,?290f20,+300,up,cross,?26a8d0,+300,down,cross,?26c560,+300,down,down,down,cross,?284990,+300,cross/?28c930,+360,cross,?1b1f20,[,+900,cross,]

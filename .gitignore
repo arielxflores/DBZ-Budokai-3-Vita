@@ -1,0 +1,31 @@
+# game data and everything derived from it stays out of the repository
+SLES_553.47
+gen/
+gen-host/
+gen-next/
+build/
+testdata/
+output/
+*.log
+iw_functions.csv
+iw_functions_text.csv
+iw.toml
+iw_recomp.toml
+analyzer.toml
+SLUS_218.42
+gen-usa/
+__pycache__/
+SLUS_209.98
+gen-b3/
+
+# local only: the decompiler output used as reference, the PC builds, the recompiled code
+re/
+hbuild/
+gen-*
+SLUS_209.98.orig
+
+# the game's own pictures, inputs of tools/replace (from the disc: not part of the port)
+tools/replace/b3in/
+
+# Budokai 3 VU1 programs dumped from its data files (IW_VU_DUMP): the game's own code, not part of the port
+config/b3/vu1extra/
