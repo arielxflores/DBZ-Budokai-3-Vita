@@ -10,6 +10,9 @@
 #                                       own, taken on the Vita (PS + START) and copied here
 # It makes ~/DBZ-Budokai-3-Vita from the bundle, adds the screenshots, creates the GitHub repository (public) and
 # pushes it, then makes the 1.0 release with the package. Needs the GitHub CLI signed in (gh auth login, once).
+# Run again once the repository is on GitHub, it adds the bundle's files as a new commit on top of GitHub's history
+# (its message: the first argument, if given) and puts the package on the release again. Every commit it makes
+# carries Claude as co-author, which GitHub lists among the contributors.
 set -eu
 R="${B3_RESULTS:-$(cd "$(dirname "$0")" && pwd)}"   # (the folder this script is in)
 P="$R/publish"
@@ -64,27 +67,42 @@ for n in ('title', 'overworld', 'fight', 'controls'):
 PY
 
 D="$HOME/$NAME"
-if [ ! -d "$D/.git" ]; then
-  git clone -q -b main "$P/$NAME.bundle" "$D"
-elif git -C "$D" remote get-url origin 2> /dev/null | grep -q 'github\.com'; then
-  echo "$D is there already (pushed by an earlier run): using it"
-else                                      # an earlier run that stopped before pushing: brought back to the bundle
-  git -C "$D" fetch -q "$P/$NAME.bundle" main
-  git -C "$D" checkout -q -B main FETCH_HEAD
-  git -C "$D" reset -q --hard FETCH_HEAD
+GH="https://github.com/$OWNER/$NAME.git"
+AUTHOR=(-c user.name="$OWNER" -c user.email="59953353+$OWNER@users.noreply.github.com")
+CLAUDE="Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"   # (Claude in the repository's contributors)
+if gh repo view "$OWNER/$NAME" > /dev/null 2>&1; then
+  # Published already: GitHub's history kept as it is, the bundle's files put on top of it as a new commit.
+  ONLINE=1
+  [ -d "$D/.git" ] || git clone -q "$GH" "$D"
+  cd "$D"
+  git remote remove origin 2> /dev/null || true
+  git remote add origin "$GH"
+  git fetch -q origin main
+  git checkout -q -B main origin/main
+  git reset -q --hard origin/main
+  git fetch -q "$P/$NAME.bundle" main
+  git read-tree -u --reset FETCH_HEAD    # the files as the bundle has them (the screenshots put back below)
+  MSG=${1:-"Brought up to date with the port's source"}
+else
+  ONLINE=0
+  if [ ! -d "$D/.git" ]; then
+    git clone -q -b main "$P/$NAME.bundle" "$D"
+  else                                   # an earlier run that stopped before pushing: brought back to the bundle
+    git -C "$D" fetch -q "$P/$NAME.bundle" main
+    git -C "$D" checkout -q -B main FETCH_HEAD
+    git -C "$D" reset -q --hard FETCH_HEAD
+  fi
+  cd "$D"
+  git remote remove origin 2> /dev/null || true   # (a clone's origin is the bundle; gh repo create adds GitHub's)
+  MSG="1.0: the screenshots"
 fi
-cd "$D"
-git remote remove origin 2> /dev/null || true   # (a clone's origin is the bundle; GitHub's is set below)
 mkdir -p docs/screenshots
 mv "$SHOTS"/*.jpg docs/screenshots/
 rmdir "$SHOTS"
-git add docs/screenshots
-git diff --cached --quiet ||
-  git -c user.name="$OWNER" -c user.email="$OWNER@users.noreply.github.com" commit -q -m "1.0: the screenshots"
+git add -A
+git diff --cached --quiet || git "${AUTHOR[@]}" commit -q -m "$MSG" -m "$CLAUDE"
 
-if gh repo view "$OWNER/$NAME" > /dev/null 2>&1; then
-  git remote remove origin 2> /dev/null || true
-  git remote add origin "https://github.com/$OWNER/$NAME.git"
+if [ "$ONLINE" = 1 ]; then
   git push -u origin main
 else
   gh repo create "$OWNER/$NAME" --public \

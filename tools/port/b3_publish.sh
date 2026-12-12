@@ -51,6 +51,7 @@ if find . -iname '*.iso' -o -iname '*.sfd' -o -iname '*.afs' -o -iname 'disc.pak
 fi
 git init -q -b main
 git add -A
-git -c user.name=arielxflores -c user.email=arielxflores@users.noreply.github.com commit -q -m "1.0: the first release"
+git -c user.name=arielxflores -c user.email=59953353+arielxflores@users.noreply.github.com commit -q \
+  -m "1.0: the first release" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 git bundle create "$OUT/DBZ-Budokai-3-Vita.bundle" main 2>&1 | tail -1
 echo "b3_publish: $(git ls-files | wc -l) files, $(du -sh "$OUT/DBZ-Budokai-3-Vita.bundle" | cut -f1) bundle"
